@@ -5,6 +5,15 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# One Pages publish at a time. Overlapping `wrangler pages deploy` calls
+# for the same project race inside Cloudflare; the later one fails with
+# "Unknown internal error occurred" and production stays on the winner.
+# Queue instead of cancel so a follow-up push (for example a revert)
+# still publishes after the in-flight deploy finishes.
+concurrency:
+  group: deploy-howtofishgames-pages
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
